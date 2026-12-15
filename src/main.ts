@@ -52,6 +52,7 @@ let solution!: Solution;
 let setup!: Setup;
 let history: Setup[] = [];
 let selected = -1;
+let hovered = -1;
 let result: (LaunchResult & { score: number; stars: number; newBest: boolean }) | null = null;
 let liveEaten = 0, liveChain = 0;
 let puzzleNo = shell.store.get('puzzleNo', 1);
@@ -60,7 +61,7 @@ function bestFor(s: number): number { return shell.store.get(`best:${s}`, 0); }
 
 function hud(): void {
   shell.stat('puzzle', 'Puzzle', `#${puzzleNo}`);
-  shell.stat('moves', 'Moves', `${puzzle.budget - setup.used}/${puzzle.budget}`);
+  shell.stat('moves', 'Moves left', `${puzzle.budget - setup.used}/${puzzle.budget}`);
   shell.stat('bugs', 'Bugs', phase === 'animating' || phase === 'result' ? `${liveEaten}/${puzzle.bugs.length}` : `${puzzle.bugs.length}`);
   shell.stat('chain', 'Chain', liveChain ? `×${liveChain}` : '–');
   shell.stat('best', 'Best', bestFor(puzzle.seed) || '–');
@@ -88,7 +89,8 @@ function hint(): void {
 }
 
 function refreshSelection(): void {
-  if (phase !== 'setup' || selected < 0) view.showSelection(setup.frogs, -1, null, []);
+  if (phase === 'setup' && selected < 0 && hovered >= 0) view.showSelection(setup.frogs, hovered, preview(puzzle, setup.frogs, hovered), [], false);
+  else if (phase !== 'setup' || selected < 0) view.showSelection(setup.frogs, -1, null, []);
   else {
     const hops = setup.used < puzzle.budget ? hopTargets(puzzle, setup.frogs, selected) : [];
     view.showSelection(setup.frogs, selected, preview(puzzle, setup.frogs, selected), hops);
@@ -100,7 +102,7 @@ function loadPuzzle(s: number): void {
   seed = s;
   const g = generate(s);
   puzzle = g.puzzle; solution = g.solution;
-  setup = newSetup(puzzle); history = []; selected = -1; result = null; liveEaten = 0; liveChain = 0;
+  setup = newSetup(puzzle); history = []; selected = -1; hovered = -1; result = null; liveEaten = 0; liveChain = 0;
   view.build(puzzle, setup.frogs);
   stage.setFocus(view.focusBox());
   if (phase !== 'intro') phase = 'setup';
@@ -108,7 +110,7 @@ function loadPuzzle(s: number): void {
 }
 
 function retry(): void {
-  setup = newSetup(puzzle); history = []; selected = -1; result = null; liveEaten = 0; liveChain = 0;
+  setup = newSetup(puzzle); history = []; selected = -1; hovered = -1; result = null; liveEaten = 0; liveChain = 0;
   view.placeFrogs(setup.frogs); view.resetBugs();
   phase = 'setup';
   refreshSelection();
@@ -195,8 +197,8 @@ function showResult(): void {
     ${r.newBest ? '<p class="record">New best for this pond!</p>' : `<p>Your best here: ${bestFor(puzzle.seed)}</p>`}
     <p class="seed">Puzzle #${puzzleNo} · seed ${puzzle.seed}${puzzle.source === 'authored' ? ' (classic pond)' : ''}</p>`,
   [
-    { label: 'Retry', id: 'btn-retry', onClick: retry },
-    { label: 'Next puzzle', primary: !perfect ? false : true, id: 'btn-next', onClick: nextPuzzle },
+    { label: 'Retry', primary: !perfect, id: 'btn-retry', onClick: retry },
+    { label: 'Next puzzle', primary: perfect, id: 'btn-next', onClick: nextPuzzle },
   ]);
 }
 
@@ -239,6 +241,12 @@ stage.canvas.addEventListener('pointerdown', (e) => {
   }
   selected = -1; refreshSelection();
 });
+stage.canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || phase !== 'setup' || shell.modalOpen) return;
+  const fi = frogAt(setup.frogs, cellFromPointer(e));
+  stage.canvas.style.cursor = fi >= 0 || (selected >= 0 && hopTargets(puzzle, setup.frogs, selected).includes(cellFromPointer(e))) ? 'pointer' : 'default';
+  if (fi !== hovered) { hovered = fi; if (selected < 0) refreshSelection(); }
+});
 stage.canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   if (phase !== 'setup' || shell.modalOpen) return;
@@ -272,8 +280,12 @@ tweens.reduced = fx.reduced = shell.reducedMotion;
 shell.onMotionChange = (r) => { tweens.reduced = fx.reduced = r; };
 
 // Bottom inset follows the action bar + hint.
-// Action bar (~56px) + gap + one-line hint above it.
-stage.onResize(() => { stage.insets.bottom = 118; stage.insets.left = stage.insets.right = window.innerWidth < 500 ? 4 : 16; });
+// Action bar (~56px) + gap + one-line hint above it. Toasts sit just under the HUD bar.
+const toastEl = document.getElementById('toast')!;
+stage.onResize(() => {
+  const bar = document.querySelector('.bar');
+  if (bar) toastEl.style.top = `${Math.round(bar.getBoundingClientRect().bottom + 8)}px`;
+  stage.insets.bottom = 118; stage.insets.left = stage.insets.right = window.innerWidth < 500 ? 4 : 16; });
 
 // ---- test hook (read-only) ---------------------------------------------------------------
 exposeTestHook({

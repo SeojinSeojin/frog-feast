@@ -77,6 +77,7 @@ export async function play({ page, base, shot, check, state, mobile }) {
   await shot('04-setup-ready');
   await tapEl(page, '#btn-launch', mobile);
   await page.waitForFunction(() => window.__game.state().liveChain >= 2, null, { timeout: 10000 });
+  await page.waitForTimeout(330); // catch the second tongue mid-flick
   await shot('05-chain');
   await page.waitForFunction(() => window.__game.state().phase === 'result', null, { timeout: 30000 });
   await page.waitForSelector('#btn-next', { state: 'visible' });

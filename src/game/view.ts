@@ -10,7 +10,7 @@ import { audio } from '../engine/audio';
 export const YAW = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];
 const C = {
   water: '#8cc6dd', waterDeep: '#74b3cf', bank: '#a9cf8f', bankSide: '#7fae6c', pad: '#6fb35a', padHi: '#8fcb6e',
-  rock: '#9aa7ad', reed: '#5f9a54', cattail: '#8a5a3c', arrow: '#fff1b8', arrowEdge: '#e9a23b', tongue: '#ff8fb1',
+  rock: '#9aa7ad', reed: '#5f9a54', cattail: '#8a5a3c', arrow: '#ffe27a', arrowEdge: '#c96a1e', tongue: '#ff8fb1',
   select: '#ffffff', hop: '#fff6a8', path: '#ffffff', firefly: '#ffe57a', beetleA: '#4fb3a9', beetleB: '#e98a6f',
 };
 
@@ -194,14 +194,14 @@ export class PondView {
   private makeArrow(): THREE.Group {
     // chevron on the pad rim + a small stripe, pointing along +Z
     const s = new THREE.Shape();
-    s.moveTo(0, 0.26); s.lineTo(0.22, 0.02); s.lineTo(0.12, 0.02); s.lineTo(0, 0.14); s.lineTo(-0.12, 0.02); s.lineTo(-0.22, 0.02); s.closePath();
+    s.moveTo(0, 0.3); s.lineTo(0.27, 0); s.lineTo(0, 0.09); s.lineTo(-0.27, 0); s.closePath();
     const geo = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false });
     geo.rotateX(Math.PI / 2); // shape +Y → world +Z, lying flat
     const g = new THREE.Group();
     const edge = new THREE.Mesh(geo, mat(C.arrowEdge));
-    edge.scale.set(1.25, 1, 1.25); edge.position.set(0, 0.07, 0.24);
-    const face = new THREE.Mesh(geo, mat(C.arrow, { emissive: '#fff1b8', emissiveIntensity: 0.25 }));
-    face.position.set(0, 0.1, 0.28);
+    edge.scale.set(1.3, 1, 1.3); edge.position.set(0, 0.075, 0.22);
+    const face = new THREE.Mesh(geo, mat(C.arrow, { emissive: '#ffe27a', emissiveIntensity: 0.35 }));
+    face.position.set(0, 0.11, 0.27);
     g.add(edge, face);
     return g;
   }
@@ -222,12 +222,12 @@ export class PondView {
 
   // ---- overlays ---------------------------------------------------------------------------
   private marks = new THREE.Group();
-  showSelection(frogs: Frog[], sel: number, prev: FireEvent | null, hops: number[]): void {
+  showSelection(frogs: Frog[], sel: number, prev: FireEvent | null, hops: number[], ring = true): void {
     this.overlay.remove(this.marks);
     this.marks = new THREE.Group();
     this.overlay.add(this.marks);
     if (sel < 0) { this.selRing.visible = false; return; }
-    this.selRing.visible = true;
+    this.selRing.visible = ring;
     this.selRing.position.copy(this.pos(frogs[sel].cell, 0.07));
     if (prev) {
       const dotGeo = new THREE.CircleGeometry(0.09, 16);
@@ -402,7 +402,7 @@ export class PondView {
 
   /** Board-plane bounding box for camera focus. */
   focusBox(): THREE.Box3 {
-    const hw = this.p.w / 2 + 0.75, hh = this.p.h / 2 + 0.75;
+    const hw = this.p.w / 2 + 0.6, hh = this.p.h / 2 + 0.6;
     return new THREE.Box3(new THREE.Vector3(-hw, -0.2, -hh), new THREE.Vector3(hw, 0.6, hh));
   }
 
