@@ -1,5 +1,14 @@
 # Frog Feast
 
+<!-- play -->
+**▶ Play in your browser: [https://seojinseojin.github.io/frog-feast/](https://seojinseojin.github.io/frog-feast/)** (desktop or phone)
+
+<p>
+  <img src="docs/screenshots/desktop-05-chain.png" alt="Desktop gameplay" width="620">
+  <img src="docs/screenshots/mobile-04-setup-ready.png" alt="Phone gameplay" width="200">
+</p>
+
+
 Set up a chain of frog tongues to clear as many bugs as possible in **one launch**.
 
 A cozy pond puzzle: a 7×7 pond with lily pads, rocks, reeds, hovering fireflies and beetles, and 4–5 frogs.
@@ -51,7 +60,7 @@ Node 22 is used for development (`engines` ≥ 20.19).
 
 ## Deploy
 `dist/` is a static site with a relative base. A manual GitHub Pages workflow is in
-`.github/workflows/deploy.yml` (enable Pages → Source: GitHub Actions, then run it). Not deployed.
+`.github/workflows/deploy.yml` (enable Pages → Source: GitHub Actions, then run it). Live at https://seojinseojin.github.io/frog-feast/.
 
 ## Credits
 - Frog model: "Cute Frog" by Grab3D, CC0 — see [ASSET_CREDITS.md](ASSET_CREDITS.md).
